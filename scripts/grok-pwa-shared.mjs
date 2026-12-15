@@ -209,7 +209,7 @@ export function readGrokProjectId() {
 
 export function readGrokExtensionsEnabled() {
   const fromProcess = typeof process !== "undefined" ? process.env?.VITE_GROK_EXTENSIONS : "";
-  return String(fromProcess ?? "").trim() !== "0";
+  return String(fromProcess ?? import.meta.env?.VITE_GROK_EXTENSIONS ?? "").trim() !== "0";
 }
 
 export function readXCreator() {

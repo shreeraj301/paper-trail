@@ -1,4 +1,14 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { WallPage } from "@/components/wall/WallPage";
+import { getPoemBySlug, type Poem } from "@/data/poems";
+import {
+  useRouter,
+  useNavigate,
+  useRouterState,
+  createRootRoute,
+  HeadContent,
+  Outlet,
+  Scripts,
+} from "@tanstack/react-router";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { QuietState } from "@/components/wall/QuietState";
 import appCss from "../styles.css?url";
@@ -41,15 +51,25 @@ export const Route = createRootRoute({
           content:
             "Paper Trail, poems by Shreeraj Narwade. Drag the space to explore. Select a note to read.",
         },
-        { name: "theme-color", content: "#ffffff" },
+        { name: "theme-color", content: "#faf7ef" },
         ...(xBanner ? [{ property: "x:game:image", content: xBanner }] : []),
       ],
       links: [
         { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
         { rel: "stylesheet", href: appCss },
         {
-          rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap",
+          rel: "preload",
+          as: "font",
+          href: "/type/SourceSerif4-Regular.woff2",
+          type: "font/woff2",
+          crossOrigin: "anonymous",
+        },
+        {
+          rel: "preload",
+          as: "font",
+          href: "/type/Inter.woff2",
+          type: "font/woff2",
+          crossOrigin: "anonymous",
         },
         { rel: "manifest", href: "/__grok/manifest.webmanifest" },
         { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
@@ -68,7 +88,7 @@ function RootComponent() {
       </head>
       <body>
         <PreviewHostBridge />
-        <Outlet />
+        <Collection />
         <Scripts />
       </body>
     </html>
@@ -84,6 +104,45 @@ function NotFound() {
       actionLabel="Return to the wall"
       onAction={() => {
         window.location.assign("/");
+      }}
+    />
+  );
+}
+
+declare module "@tanstack/react-router" {
+  interface HistoryState {
+    paperOrigin?: boolean;
+  }
+}
+
+// Keep one wall mounted across both routes. Its camera, search, drag history
+// and the reader's source element must survive back and forward navigation.
+function Collection() {
+  const location = useRouterState({ select: (s) => s.location });
+  const navigate = useNavigate(),
+    router = useRouter();
+  const slug = location.pathname.match(/^\/poem\/([^/]+)\/?$/)?.[1];
+  const poem = slug ? getPoemBySlug(slug) : undefined;
+  if (location.pathname !== "/" && !poem) return <Outlet />;
+  const search = Object.fromEntries(new URLSearchParams(location.searchStr));
+  return (
+    <WallPage
+      poem={poem}
+      mood={search.mood || ""}
+      setMood={(m: string) => {
+        void navigate({ to: "/", search: m ? { mood: m } : {} });
+      }}
+      open={(p: Poem) => {
+        void navigate({
+          to: "/poem/$slug",
+          params: { slug: p.slug },
+          search,
+          state: { paperOrigin: true },
+        });
+      }}
+      close={() => {
+        if (location.state.paperOrigin) router.history.back();
+        else void navigate({ to: "/", search, replace: true });
       }}
     />
   );

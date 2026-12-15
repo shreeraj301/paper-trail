@@ -1,5 +1,4 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { WallPage } from "@/components/wall/WallPage";
 import { getPoemBySlug } from "@/data/poems";
 
 export const Route = createFileRoute("/poem/$slug")({
@@ -19,5 +18,5 @@ export const Route = createFileRoute("/poem/$slug")({
       ],
     };
   },
-  component: WallPage,
+  component: () => null,
 });

@@ -1,44 +1,49 @@
-import { useRef } from "react";
+import * as React from "react";
 import { X } from "lucide-react";
-import { useFocusTrap } from "../../lib/wall/use-focus-trap.ts";
-
-type Props = {
-  open: boolean;
-  onClose: () => void;
-};
-
-export function HelpDialog({ open, onClose }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
-  useFocusTrap(open, ref);
-
-  if (!open) return null;
-
+import { useFocusTrap } from "@/lib/wall/use-focus-trap";
+export function HelpDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const dialog = React.useRef(null);
+  useFocusTrap(open, dialog);
   return (
-    <div className="dialog-backdrop" onPointerDown={onClose}>
-      <div
-        ref={ref}
-        className="dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="help-title"
-        tabIndex={-1}
-        onPointerDown={(event) => event.stopPropagation()}
-      >
-        <div className="dialog-head">
-          <h2 id="help-title">How to move through the wall</h2>
-          <button type="button" className="icon-btn" aria-label="Close help" onClick={onClose}>
-            <X aria-hidden="true" strokeWidth={1.75} />
-          </button>
-        </div>
-        <ul className="help-list">
-          <li>Drag empty space to look around. Drag a note to move only that note.</li>
-          <li>Click or tap a note to read it. A small movement will not open it.</li>
-          <li>The wheel moves the wall. Hold Ctrl, or pinch, to zoom. The percentage sits by the zoom buttons.</li>
-          <li>Arrow keys pan the wall. Escape closes this guide, search, or a poem.</li>
-          <li>Filter by mood, or search a title, a line, a mood, or a tag. Matching notes stay bright.</li>
-          <li>Shuffle makes a new arrangement. Restore puts the original wall back. Fit notes fills the window.</li>
-          <li>Place aside tucks the nameplate away. Show nameplate brings it back.</li>
-        </ul>
+    <div
+      className="reader-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div className="help" role="dialog" aria-modal="true" aria-labelledby="help" ref={dialog}>
+        <button onClick={onClose} aria-label="Close help">
+          <X />
+        </button>
+        <h2 id="help">{"Exploring Paper Trail"}</h2>
+        <p>
+          {
+            "Open any note to read it. Drag the wall or use the scroll wheel to explore. On a keyboard, focus the wall and use the arrow keys."
+          }
+        </p>
+        <p>
+          {
+            "Press / to search for a title, a line or a mood. Press Escape to close the reader or a menu."
+          }
+        </p>
+        <p>
+          {
+            "Use + and \u2212 to zoom. Fit all notes shows the whole collection. Centre wall returns you to the opening view."
+          }
+        </p>
+        <p>
+          {
+            "Drag a note with your mouse. On touch, choose Arrange and drag, or select a note and tap empty space. You can also move a selected note with the arrow keys."
+          }
+        </p>
+        <p>
+          {
+            "Shuffle changes the layout. Restore layout puts the notes back in their original places."
+          }
+        </p>
+        <div className="imprint">{"Paper Trail \xB7 Shreeraj Narwade"}</div>
       </div>
     </div>
   );
